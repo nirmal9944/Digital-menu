@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Welcome to our smart multilingual restaurant menu. View your menu in any language easily.">
+  <meta name="keywords" content="restaurant, digital menu, QR menu, multilingual, smart dining, order online">
+  <meta name="author" content="Your Restaurant Name">
+  <title>Smart Digital Menu | Landing</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body, html {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(360deg, #000000, #DB8F39);
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      text-align: center;
+      padding: 20px;
+      color: white;
+    }
+    h1{
+        margin-bottom: 20px;
+        color: #e64a19;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .logo {
+      max-width: 300px;
+      width: 80%;
+      margin-bottom: 40px;
+      border-radius: 50%;
+    }
+
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+    }
+
+    #google_translate_element {
+      background: #fff;
+      border-radius: 6px;
+      padding: 6px 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+
+    .view-menu-button {
+      background-color: #ff5722;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 20px;
+      font-size: 1.2rem;
+      text-decoration: none;
+      transition: background-color 0.3s ease;
+    }
+
+    .view-menu-button:hover {
+      background-color: #e64a19;
+    }
+
+    @media (max-width: 768px) {
+      .logo {
+        max-width: 200px;
+      }
+
+      .view-menu-button {
+        font-size: 1rem;
+        padding: 10px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>WEL COME TO OUR RESTAURANT </h1>
+    <img src="image/logo2.jpg" alt="Restaurant Logo" class="logo" />
+    <div class="buttons">
+      <div id="google_translate_element"></div>
+      <a href="home.html" class="view-menu-button">View Menu</a>
+    </div>
+  </div>
+
+  <!-- Google Translate Script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,ne,hi,zh-CN,ja',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+  </script>
+  <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

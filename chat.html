@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="IntelliDine - A smart chatbot for restaurant customer support. Get instant answers to your dining questions!">
+    <meta name="keywords" content="chatbot, restaurant, customer support, IntelliDine, dining assistance">
+    <meta name="author" content="xAI">
+    <meta name="robots" content="index, follow">
+    <title>IntelliDine - Smart Restaurant Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f1f1;
+            color: #333;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .chatbot-section {
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0.5rem;
+        }
+
+        .chatbot-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-width: 500px;
+            margin: auto;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            background-color: white;
+            z-index: 1;
+        }
+
+
+
+
+        .chat-header {
+            background-color: rgb(255, 153, 0);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgb(255, 153, 0) #f1f1f1;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background-color: rgb(255, 153, 0);
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+        }
+
+        .bot-message {
+            background-color: #f5e9d1;
+            padding: 0.75rem;
+            border-radius: 10px;
+            max-width: 70%;
+            position: relative;
+            animation: slideInLeft 0.3s ease-out;
+        }
+
+        .bot-message::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -8px;
+            border-style: solid;
+            border-width: 0 8px 8px 0;
+            border-color: transparent #e6f2ec transparent transparent;
+        }
+
+        .user-message {
+            background-color: rgb(255, 153, 0);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 10px;
+            max-width: 70%;
+            margin-left: auto;
+            position: relative;
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        .user-message::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: -8px;
+            border-style: solid;
+            border-width: 0 0 8px 8px;
+            border-color: transparent transparent #2e8b57 transparent;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background-color: #fafafa;
+            border-top: 1px solid #ddd;
+            position: sticky;
+            bottom: 0;
+            width: 100%;
+            z-index: 999;
+        }
+
+        .chat-input select {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .chat-input input {
+            flex: 3;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 1rem;
+        }
+
+        .chat-input button {
+            padding: 0.5rem 1rem;
+            background-color: rgb(255, 153, 0);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .chat-input button:hover {
+            background-color: rgb(255, 153, 0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .chatbot-container {
+                width: 100%;
+                border-radius: 0;
+            }
+
+            .chat-input {
+                flex-wrap: wrap;
+            }
+
+            .chat-input select,
+            .chat-input input {
+                flex: 100%;
+                margin-bottom: 0.5rem;
+            }
+
+            .chat-input button {
+                flex: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <section class="chatbot-section">
+        <div class="chatbot-container" id="chatbot">
+            <div class="chat-header">Ask your question</div>
+            <div class="chat-body" id="chatBody"></div>
+            <div class="chat-input">
+                <select id="languageSelector">
+                    <option value="en">English</option>
+                    <option value="ne">Nepali</option>
+                    <option value="hi">Hindi</option>
+                    <option value="zh">Chinese</option>
+                    <option value="ja">Japanese</option>
+                </select>
+                <input type="text" id="userInput" placeholder="Ask a question...">
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </section>
+    <script src="language.js"></script>
+    <script>
+        const chatBody = document.getElementById('chatBody');
+        const faq = {
+            'hello': {
+                en: 'Hello! How can I assist you today?',
+                ne: 'नमस्ते! म आज तपाईंलाई कसरी सहयोग गर्न सक्छु?',
+                hi: 'नमस्ते! मैं आज आपकी कैसे मदद कर सकता हूँ?',
+                zh: '你好！今天我能帮你什么？',
+                ja: 'こんにちは！今日どのようにお手伝いしましょうか？'
+            },
+            'momo': {
+                en: 'Momo is a popular Nepali dumpling dish.',
+                ne: 'मोमो नेपालीको लोकप्रिय डम्पलिंग परिकार हो।',
+                hi: 'मोमो एक लोकप्रिय नेपाली डम्पलिंग व्यंजन है।',
+                zh: 'Momo 是一种受欢迎的尼泊尔饺子。',
+                ja: 'モモはネパールの人気ダンプリング料理です。'
+            },
+            'text': {
+                en: 'To order, select your items and click "Order" on the menu.',
+                ne: 'अर्डर गर्न, आफ्ना परिकार छान्नुहोस् र मेनुमा "Order" मा क्लिक गर्नुहोस्।',
+                hi: 'ऑर्डर करने के लिए, अपनी वस्तुओं का चयन करें और मेनू पर "Order" पर क्लिक करें।',
+                zh: '要订购，请选择您的物品，然后点击菜单上的“订单”。',
+                ja: '注文するには、アイテムを選択し、メニューの「注文」をクリックしてください。'
+            },
+            'help': {
+                en: 'I’m here to help! Ask about menu, orders, or payments.',
+                ne: 'म यहाँ सहयोग गर्न आएको छु! मेनु, अर्डर, वा भुक्तानी बारे सोध्नुहोस्।',
+                hi: 'म यहाँ मदद करने के लिए हूँ! मेनू, ऑर्डर, या भुगतान के बारे में पूछें।',
+                zh: '我在这里帮忙！询问菜单、订单或付款。',
+                ja: '私はここでサポートします！メニュー、注文、または支払いについて聞いてください。'
+            },
+            'wifi': {
+                en: 'Yes, WiFi is available.',
+                ne: 'हो, वाइफाइ उपलब्ध छ।',
+                hi: 'हाँ, वाईफाई उपलब्ध है।',
+                zh: '是的，有无线网络。',
+                ja: 'はい、Wi-Fiは利用可能です。'
+            },
+            'password': {
+                en: 'passorw: 1234567890@nepal',
+                ne: 'म यहाँ सहयोग गर्न आएको छु! मेनु, अर्डर, वा भुक्तानी बारे सोध्नुहोस्।',
+                hi: 'म यहाँ मदद करने के लिए हूँ! मेनू, ऑर्डर, या भुगतान के बारे में पूछें।',
+                zh: '我在这里帮忙！询问菜单、订单或付款。',
+                ja: '私はここでサポートします！メニュー、注文、または支払いについて聞いてください。'
+            },
+            'how to order food': {
+                en: 'video', 
+                ne: 'video',
+                hi: 'video',
+                zh: 'video',
+                ja: 'video'
+            }
+
+        };
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim().toLowerCase();
+            const lang = document.getElementById('languageSelector').value;
+            if (!message) return;
+            displayMessage(message, 'user');
+            respondToMessage(message, lang);
+            input.value = '';
+        }
+
+        function displayMessage(text, sender, isHTML = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message');
+            msgDiv.classList.add(sender === 'user' ? 'user-message' : 'bot-message');
+            if (isHTML) {
+                msgDiv.innerHTML = text;
+            } else {
+                msgDiv.textContent = text;
+            }
+            chatBody.appendChild(msgDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+
+        function respondToMessage(msg, lang) {
+            let response = {
+                en: "Sorry, I didn’t understand. Please ask another question.",
+                ne: 'माफ गर्नुहोस्, म बुझिनँ। कृपया अर्को प्रश्न सोध्नुहोस्।',
+                hi: 'माफ कीजिए, मैं समझ नहीं पाया। कृपया दूसरा सवाल पूछें।',
+                zh: '对不起，我不明白。请再问一个问题。',
+                ja: 'すみません、よくわかりませんでした。別の質問をしてください。'
+            }[lang];
+
+            for (let key in faq) {
+                if (msg.includes(key)) {
+                    const answer = faq[key][lang] || faq[key]['en'];
+                    if (answer === 'video') {
+                        const videoHTML = `
+                    <div>
+                        <p>Here's a quick video on how to order food:</p>
+                        <video width="100%" controls>
+                            <source src="video/how_to_order.mp4" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>`;
+                        setTimeout(() => displayMessage(videoHTML, 'bot', true), 500);
+                        return;
+                    } else {
+                        response = answer;
+                        break;
+                    }
+                }
+            }
+            setTimeout(() => displayMessage(response, 'bot'), 500);
+        }
+
+        window.onload = () => {
+            const lang = document.getElementById('languageSelector').value;
+            displayMessage(faq['hello'][lang] || faq['hello']['en'], 'bot');
+        };
+
+    </script>
+
+
+</body>
+
+</html>

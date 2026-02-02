@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        *{
+            padding: 0;
+            margin: 0;
+        }
+        /* Base container styling */
+        .container {
+            /* display: flex; */
+            justify-content: center;
+            align-items: center;
+            padding: 50px 20px;
+            min-height: 100vh;
+            background: linear-gradient(to right, #fceabb, #f8b500);
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* Card style */
+        .card {
+            background: #fff;
+            margin: 10px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            max-width: 320px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Image styling */
+        .card img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Text and button */
+        .spin-game {
+            padding: 20px;
+        }
+
+        .spin-game h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        /* Play button */
+         button {
+            background-color: #ff5722;
+            margin-bottom: 20px;
+            color: #fff;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .spin-game button:hover {
+            background-color: #e64a19;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <img src="image/gamelogo.jpg" alt="Spin Game">
+            <div class="spin-Game">
+                <h3>Spin Game</h3>
+                <button onclick="location.href='game/spingame.html'">Play Now</button>
+            </div>
+        </div>
+        <div class="card">
+            <img src="image/gamelogo.jpg" alt="hangman">
+            <div class="spin-Game">
+                <h3>Hang Man</h3>
+                <button onclick="location.href='game/hangingman.html'">Play Now</button>
+            </div>
+        </div>
+        <div class="card">
+            <img src="image/gamelogo.jpg" alt="tictactoe">
+            <div class="spin-Game">
+                <h3>Tic Tac Toe</h3>
+                <button onclick="location.href='game/tictactoe.html'">Play Now</button>
+            </div>
+        </div>
+
+    </div>
+    <div id="google_translate_element"></div>
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,ne,hi,zh-CN,ja',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+
+</html>

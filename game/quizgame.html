@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nepali Quiz Game</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: linear-gradient(to right, #e0c3fc, #8ec5fc);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .quiz-container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      max-width: 600px;
+      width: 100%;
+      padding: 30px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .question {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #222;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .choice {
+      background: #f0f0f0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.2s ease;
+      position: relative;
+    }
+
+    .choice:hover {
+      background: #dbeafe;
+    }
+
+    .choice.selected {
+      background: #a5f3fc;
+      font-weight: bold;
+    }
+
+    .choice::before {
+      content: '✔';
+      color: green;
+      display: none;
+      position: absolute;
+      right: 16px;
+    }
+
+    .choice.selected::before {
+      display: block;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .result {
+      font-size: 22px;
+      margin-top: 20px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container">
+    <h1>नेपाली सामान्य ज्ञान प्रश्न</h1>
+    <div id="questionContainer"></div>
+    <button onclick="nextQuestion()">Next</button>
+    <div class="result" id="resultBox"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "नेपालको राजधानी कुन हो?",
+        options: ["पोखरा", "काठमाडौं", "धरान", "बिरगंज"],
+        answer: 1
+      },
+      {
+        question: "नेपालको राष्ट्रिय जनावर कुन हो?",
+        options: ["गैंडा", "भालु", "गौर", "गाउ गाई"],
+        answer: 3
+      },
+      {
+        question: "नेपालको पहिलो राष्ट्रपति को थिए?",
+        options: ["रामवरण यादव", "विद्यादेवी भण्डारी", "शेरबहादुर देउवा", "गगन थापा"],
+        answer: 0
+      },
+      {
+        question: "नेपालको राष्ट्रिय फूल कुन हो?",
+        options: ["गुलाफ", "चम्पा", "लालिगुराँस", "सुनाखरी"],
+        answer: 2
+      },
+      {
+        question: "सगरमाथाको उचाइ कति हो?",
+        options: ["८८४८.८६ मिटर", "७९८० मिटर", "८८२० मिटर", "८००० मिटर"],
+        answer: 0
+      },
+      {
+        question: "नेपालमा कति प्रदेश छन्?",
+        options: ["६", "७", "८", "५"],
+        answer: 1
+      },
+      {
+        question: "नेपालको राष्ट्रिय पक्षी कुन हो?",
+        options: ["काग", "डाँफे", "मुना", "बाज"],
+        answer: 1
+      },
+      {
+        question: "नेपालको राष्ट्रिय गानाको नाम के हो?",
+        options: ["सयौं थुँगा फूलका", "जनगणमन", "वन्दे मातरम्", "राष्ट्रगान"],
+        answer: 0
+      },
+      {
+        question: "नेपालमा संविधान कहिले जारी भयो?",
+        options: ["२०७२", "२०७०", "२०६५", "२०६०"],
+        answer: 0
+      },
+      {
+        question: "नेपालको राष्ट्रिय खेल कुन हो?",
+        options: ["फुटबल", "डन्डी बियो", "भलिबल", "क्रिकेट"],
+        answer: 2
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let wrong = 0;
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      const container = document.getElementById("questionContainer");
+      container.innerHTML = `
+        <div class="question">${currentQuestion + 1}. ${q.question}</div>
+        <div class="choices">
+          ${q.options.map((opt, i) => `
+            <div class="choice" onclick="selectAnswer(${i})">${opt}</div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function selectAnswer(selected) {
+      const q = questions[currentQuestion];
+      const allChoices = document.querySelectorAll(".choice");
+      allChoices.forEach(choice => choice.classList.remove("selected"));
+      allChoices[selected].classList.add("selected");
+
+      if (selected === q.answer) {
+        score++;
+      } else {
+        wrong++;
+      }
+
+      // Disable all options after selection
+      allChoices.forEach(choice => choice.onclick = null);
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("questionContainer").innerHTML = "";
+      document.querySelector("button").style.display = "none";
+      document.getElementById("resultBox").innerHTML = `
+        ✅ सही उत्तर: ${score} <br>
+        ❌ गलत उत्तर: ${wrong}
+      `;
+    }
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vertical Video Scroller</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .video-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      padding: 20px 0;
+    }
+
+    .video-container {
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 9/16;
+      position: relative;
+      background: #111;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .buttons button {
+      background: rgba(255, 255, 255, 0.8);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #000;
+      transition: 0.3s;
+    }
+
+    .buttons button:hover {
+      background: #fff;
+    }
+
+    input[type="range"] {
+      width: 100%;
+    }
+
+    @media (max-width: 500px) {
+      .video-container {
+        max-width: 100%;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="video-wrapper" id="videoWrapper"></div>
+
+  <script>
+    const videos = [
+      "video/com1.mp4",
+      "video/com1.mp4",
+      "video/com1.mp4"
+    ];
+
+    const wrapper = document.getElementById("videoWrapper");
+
+    videos.forEach((src, index) => {
+      const container = document.createElement("div");
+      container.className = "video-container";
+
+      const video = document.createElement("video");
+      video.src = src;
+      video.playsInline = true;
+      video.preload = "metadata";
+      video.controls = false;
+      if (index === 0) video.autoplay = true;
+
+      // Controls
+      const controls = document.createElement("div");
+      controls.className = "controls";
+
+      const seek = document.createElement("input");
+      seek.type = "range";
+      seek.value = 0;
+      seek.step = 0.1;
+
+      const buttons = document.createElement("div");
+      buttons.className = "buttons";
+
+      const playBtn = document.createElement("button");
+      playBtn.textContent = "▶️";
+
+      const muteBtn = document.createElement("button");
+      muteBtn.textContent = "🔊";
+
+      const fsBtn = document.createElement("button");
+      fsBtn.textContent = "⛶";
+
+      const volSlider = document.createElement("input");
+      volSlider.type = "range";
+      volSlider.min = 0;
+      volSlider.max = 1;
+      volSlider.step = 0.1;
+      volSlider.value = video.volume;
+
+      // Events
+      playBtn.onclick = () => {
+        if (video.paused) {
+          video.play();
+          playBtn.textContent = "⏸️";
+        } else {
+          video.pause();
+          playBtn.textContent = "▶️";
+        }
+      };
+
+      muteBtn.onclick = () => {
+        video.muted = !video.muted;
+        muteBtn.textContent = video.muted ? "🔇" : "🔊";
+      };
+
+      volSlider.oninput = () => {
+        video.volume = volSlider.value;
+        video.muted = volSlider.value == 0;
+        muteBtn.textContent = video.muted ? "🔇" : "🔊";
+      };
+
+      fsBtn.onclick = () => {
+        if (video.requestFullscreen) video.requestFullscreen();
+        else if (video.webkitRequestFullscreen) video.webkitRequestFullscreen();
+        else if (video.msRequestFullscreen) video.msRequestFullscreen();
+      };
+
+      seek.addEventListener("input", () => {
+        video.currentTime = seek.value;
+      });
+
+      video.addEventListener("timeupdate", () => {
+        seek.max = video.duration;
+        seek.value = video.currentTime;
+      });
+
+      video.addEventListener("play", () => playBtn.textContent = "⏸️");
+      video.addEventListener("pause", () => playBtn.textContent = "▶️");
+
+      buttons.append(playBtn, muteBtn, volSlider, fsBtn);
+      controls.append(seek, buttons);
+      container.append(video, controls);
+      wrapper.append(container);
+    });
+
+    // Scroll Auto-Play
+    const allVideos = document.querySelectorAll("video");
+    window.addEventListener("scroll", () => {
+      allVideos.forEach((vid) => {
+        const rect = vid.getBoundingClientRect();
+        if (rect.top >= 0 && rect.bottom <= window.innerHeight) {
+          vid.play();
+        } else {
+          vid.pause();
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Spin Game - Win a Prize</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #fceabb, #f8b500);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      color: #333;
+    }
+
+    .wheel-container {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 10px solid #fff;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      transition: transform 4s ease-out;
+      transform: rotate(0deg);
+    }
+
+    .spin-btn {
+      margin-top: 30px;
+      padding: 12px 24px;
+      font-size: 1.2em;
+      background-color: #ff5722;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+      transition: background 0.3s;
+    }
+
+    .spin-btn:hover {
+      background-color: #e64a19;
+    }
+
+    .pointer {
+      position: absolute;
+      top: 270px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 25px solid transparent;
+      border-right: 25px solid transparent;
+      border-bottom: 60px solid rgb(247, 0, 0);
+      z-index: 10;
+    }
+    .result {
+      margin-top: 20px;
+      font-size: 1.5em;
+      color: #4CAF50;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Spin to Win a Prize!</h1>
+
+  <div class="wheel-container">
+    <div class="pointer"></div>
+    <canvas id="wheel" class="wheel"></canvas>
+  </div>
+
+  <button class="spin-btn" onclick="spinWheel()">SPIN</button>
+
+  <div class="result" id="resultText"></div>
+
+  <script>
+    const prizes = [
+      "Momo 🍜", "Try Again", "Try Again","10% Discount 🏷️","Try Again", "Try Again","Water Bottle 🚰","Try Again", "Try Again", "Coke 🥤",
+      "Try Again", 
+      "Try Again", "Try Again", "Try Again"
+    ];
+
+    const colors = [
+      "#FFD700","#d3d3d3", "#d3d3d3", "#FF6347","#d3d3d3", "#d3d3d3","#7FFFD4", "#d3d3d3",  "#d3d3d3", "#20B2AA",
+      "#d3d3d3", "#d3d3d3",
+      "#d3d3d3", "#d3d3d3"
+    ];
+
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width = canvas.height = 300;
+    const numPrizes = prizes.length;
+    const arcSize = (2 * Math.PI) / numPrizes;
+
+    let angle = 0;
+    let currentAngle = 0;
+
+    function drawWheel() {
+      for (let i = 0; i < numPrizes; i++) {
+        const startAngle = i * arcSize;
+        const endAngle = startAngle + arcSize;
+
+        ctx.beginPath();
+        ctx.fillStyle = colors[i];
+        ctx.moveTo(size / 2, size / 2);
+        ctx.arc(size / 2, size / 2, size / 2, startAngle, endAngle);
+        ctx.lineTo(size / 2, size / 2);
+        ctx.fill();
+
+        // Text
+        ctx.save();
+        ctx.translate(size / 2, size / 2);
+        ctx.rotate(startAngle + arcSize / 2);
+        ctx.fillStyle = "#000";
+        ctx.font = "14px Arial";
+        ctx.textAlign = "right";
+        ctx.fillText(prizes[i], size / 2 - 10, 5);
+        ctx.restore();
+      }
+    }
+
+    drawWheel();
+
+    function spinWheel() {
+      const spinAngle = Math.random() * 360 + 360 * 5; // spin at least 5 rounds
+      angle += spinAngle;
+
+      document.querySelector('.wheel').style.transform = `rotate(${angle}deg)`;
+
+      const finalAngle = (angle % 360);
+      const index = Math.floor((360 - finalAngle + 90) % 360 / (360 / numPrizes));
+
+      setTimeout(() => {
+        document.getElementById("resultText").innerText = `🎉 You won: ${prizes[index]}!`;
+      }, 4000);
+    }
+  </script>
+
+</body>
+</html>

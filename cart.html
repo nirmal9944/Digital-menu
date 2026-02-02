@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 0 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-info h4 {
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .price {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .remove-btn {
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 10px;
+            box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            z-index: 1000;
+        }
+
+        .place-order-btn {
+            padding: 10px 10px;
+            background-color: gray;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: not-allowed;
+        }
+
+        .place-order-btn.active {
+            background-color: green;
+            cursor: pointer;
+        }
+
+        .added-item {
+            margin-bottom: 100px;
+        }
+
+        .empty-message {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 18px;
+            color: #777;
+        }
+
+        .success-message {
+            text-align: center;
+            margin: 20px 0;
+            color: green;
+            font-weight: bold;
+        }
+
+        select {
+            padding: 4px;
+            font-size: 14px;
+            margin-left: 10px;
+            border-radius: 10px;
+            background-color: rgba(255, 68, 0, 0.589);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="added-item" id="cartContainer">
+    </div>
+    <div class="footer">
+        <span id="total-price">Total: Rs. 0</span>
+        <div>
+            <select id="tableSelect">
+                <option value="">Select Table</option>
+                <option value="1">Table 1</option>
+                <option value="2">Table 2</option>
+                <option value="3">Table 3</option>
+                <option value="4">Table 4</option>
+                <option value="5">Table 5</option>
+                <option value="6">Table 6</option>
+                <option value="7">Table 7</option>
+                <option value="8">Table 8</option>
+                <option value="9">Table 9</option>
+                <option value="10">Table 10</option>
+            </select>
+        </div>
+        <button id="placeOrderBtn" class="place-order-btn">Place Order</button>
+    </div>
+
+    <div id="orderMessage" class="success-message"></div>
+
+    <script>
+        const cartContainer = document.getElementById("cartContainer");
+        const totalPriceElement = document.getElementById("total-price");
+        const placeOrderBtn = document.getElementById("placeOrderBtn");
+        const tableSelect = document.getElementById("tableSelect");
+        const orderMessage = document.getElementById("orderMessage");
+
+        function renderCartItems() {
+            const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+            cartContainer.innerHTML = "";
+            let total = 0;
+
+            if (cartItems.length === 0) {
+                cartContainer.innerHTML = '<div class="empty-message">Your cart is empty.</div>';
+                totalPriceElement.textContent = "Total: Rs. 0";
+                return;
+            }
+
+            cartItems.forEach((item, index) => {
+                const itemPrice = parseFloat(item.price.replace("Rs.", "").trim()) || 0;
+                total += itemPrice * item.quantity;
+
+                const cartItemHTML = `
+          <div class="cart-item">
+            <img src="${item.image}" alt="${item.name}" />
+            <div class="item-info">
+              <h4>${item.name}</h4>
+              <div class="price">Rs. ${itemPrice}</div>
+            </div>
+            <button class="remove-btn" data-index="${index}">&times;</button>
+          </div>
+        `;
+                cartContainer.insertAdjacentHTML("beforeend", cartItemHTML);
+            });
+
+            totalPriceElement.textContent = `Total: Rs. ${total}`;
+            bindRemoveButtons();
+        }
+
+        function bindRemoveButtons() {
+            const removeButtons = document.querySelectorAll(".remove-btn");
+            removeButtons.forEach(button => {
+                button.addEventListener("click", function () {
+                    const index = this.getAttribute("data-index");
+                    const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+                    cartItems.splice(index, 1);
+                    localStorage.setItem("cart", JSON.stringify(cartItems));
+                    renderCartItems();
+                });
+            });
+        }
+
+        tableSelect.addEventListener("change", () => {
+            if (tableSelect.value) {
+                placeOrderBtn.classList.add("active");
+                placeOrderBtn.disabled = false;
+                placeOrderBtn.style.cursor = "pointer";
+            } else {
+                placeOrderBtn.classList.remove("active");
+                placeOrderBtn.disabled = true;
+                placeOrderBtn.style.cursor = "not-allowed";
+            }
+        });
+
+        placeOrderBtn.addEventListener("click", () => {
+            const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+
+            if (cartItems.length === 0) {
+                orderMessage.textContent = "Cart is empty.";
+                orderMessage.style.color = "red";
+                setTimeout(() => {
+                    orderMessage.textContent = "";
+                }, 3000);
+                return;
+            }
+
+            if (!tableSelect.value) return;
+
+            // Order placed logic
+            localStorage.removeItem("cart");
+            renderCartItems();
+            tableSelect.value = "";
+            placeOrderBtn.classList.remove("active");
+            placeOrderBtn.disabled = true;
+            placeOrderBtn.style.cursor = "not-allowed";
+
+            orderMessage.textContent = "Your order has been placed successfully!";
+            orderMessage.style.color = "green";
+            setTimeout(() => {
+                orderMessage.textContent = "";
+            }, 3000);
+        });
+
+
+        renderCartItems();
+    </script>
+    <div id="google_translate_element"></div>
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,ne,hi,zh-CN,ja',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+
+</html>

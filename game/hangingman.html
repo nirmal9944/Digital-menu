@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Responsive Hangman Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #8EC5FC, #E0C3FC);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-top: 10px;
+      color: #333;
+    }
+
+    canvas {
+      background: #fff;
+      border: 2px solid #333;
+      margin-top: 10px;
+    }
+
+    .word {
+      font-size: 2rem;
+      letter-spacing: 10px;
+      margin: 10px 0;
+      color: #000;
+      text-align: center;
+    }
+
+    .letters {
+      display: grid;
+      flex-wrap: wrap;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 10px;
+      max-width: 300px;
+      margin: 10px;
+    }
+
+    .letters button {
+      padding: 20px;
+      font-size: 12px;
+      background: #ffffff;
+      border: 1px solid #999;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .letters button:hover {
+      background: #d3f3ff;
+    }
+
+    .letters button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .status {
+      margin-top: 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #d32f2f;
+      text-align: center;
+    }
+
+    .reset-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .reset-btn:hover {
+      background-color: #0056b3;
+    }
+
+    @media (max-width: 600px) {
+      .word {
+        font-size: 1.5rem;
+        letter-spacing: 6px;
+      }
+      .letters {
+        grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Hangman</h1>
+  <canvas id="hangmanCanvas" width="200" height="250"></canvas>
+
+  <div class="word" id="wordDisplay">_ _ _</div>
+
+  <div class="letters" id="letterButtons"></div>
+
+  <div class="status" id="status"></div>
+
+  <button class="reset-btn" onclick="startGame()">Play Again</button>
+
+  <script>
+    const words = ["NEPAL", "EVEREST", "KATHMANDU", "MOMO", "POKHARA", "BUDDHA","HUMLA"];
+    let selectedWord = "";
+    let correctGuesses = [];
+    let wrongGuesses = 0;
+    const maxWrong = 6;
+
+    const canvas = document.getElementById("hangmanCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function drawHangman() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.lineWidth = 3;
+
+      // base
+      ctx.beginPath();
+      ctx.moveTo(10, 240); ctx.lineTo(190, 240); ctx.stroke();
+
+      // pole
+      ctx.beginPath();
+      ctx.moveTo(50, 240); ctx.lineTo(50, 20); ctx.stroke();
+      ctx.lineTo(150, 20); ctx.stroke();
+      ctx.lineTo(150, 50); ctx.stroke();
+
+      if (wrongGuesses > 0) {
+        // head
+        ctx.beginPath();
+        ctx.arc(150, 70, 20, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (wrongGuesses > 1) {
+        // body
+        ctx.beginPath();
+        ctx.moveTo(150, 90); ctx.lineTo(150, 150); ctx.stroke();
+      }
+      if (wrongGuesses > 2) {
+        // left arm
+        ctx.beginPath();
+        ctx.moveTo(150, 100); ctx.lineTo(120, 130); ctx.stroke();
+      }
+      if (wrongGuesses > 3) {
+        // right arm
+        ctx.beginPath();
+        ctx.moveTo(150, 100); ctx.lineTo(180, 130); ctx.stroke();
+      }
+      if (wrongGuesses > 4) {
+        // left leg
+        ctx.beginPath();
+        ctx.moveTo(150, 150); ctx.lineTo(120, 190); ctx.stroke();
+      }
+      if (wrongGuesses > 5) {
+        // right leg
+        ctx.beginPath();
+        ctx.moveTo(150, 150); ctx.lineTo(180, 190); ctx.stroke();
+      }
+    }
+
+    function startGame() {
+      selectedWord = words[Math.floor(Math.random() * words.length)];
+      correctGuesses = [];
+      wrongGuesses = 0;
+      document.getElementById("status").textContent = "";
+      document.querySelector(".reset-btn").style.display = "none";
+      drawHangman();
+      generateLetterButtons();
+      displayWord();
+    }
+
+    function generateLetterButtons() {
+      const lettersDiv = document.getElementById("letterButtons");
+      lettersDiv.innerHTML = "";
+      for (let i = 65; i <= 90; i++) {
+        const letter = String.fromCharCode(i);
+        const btn = document.createElement("button");
+        btn.textContent = letter;
+        btn.onclick = () => guessLetter(letter, btn);
+        lettersDiv.appendChild(btn);
+      }
+    }
+
+    function displayWord() {
+      const display = selectedWord
+        .split("")
+        .map(letter => (correctGuesses.includes(letter) ? letter : "_"))
+        .join(" ");
+      document.getElementById("wordDisplay").textContent = display;
+    }
+
+    function guessLetter(letter, btn) {
+      btn.disabled = true;
+      if (selectedWord.includes(letter)) {
+        correctGuesses.push(letter);
+        displayWord();
+        checkWin();
+      } else {
+        wrongGuesses++;
+        drawHangman();
+        checkLose();
+      }
+    }
+
+    function checkWin() {
+      if (selectedWord.split("").every(letter => correctGuesses.includes(letter))) {
+        document.getElementById("status").textContent = "🎉 You Win!";
+        endGame();
+      }
+    }
+
+    function checkLose() {
+      if (wrongGuesses >= maxWrong) {
+        document.getElementById("status").textContent = `😢 You Lose! Word was: ${selectedWord}`;
+        endGame();
+      }
+    }
+
+    function endGame() {
+      document.querySelectorAll(".letters button").forEach(btn => btn.disabled = true);
+      document.querySelector(".reset-btn").style.display = "block";
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
